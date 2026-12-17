@@ -1,0 +1,27 @@
+name: import
+on:
+  workflow_dispatch:
+    inputs:
+      req:
+        description: request id
+        required: true
+permissions:
+  contents: write
+concurrency: import
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node data/import.mjs
+        env:
+          TRIP_KEY: ${{ secrets.TRIP_KEY }}
+          REQ: ${{ inputs.req }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/list.enc.json
+          git commit -m "import"
+          git pull --rebase
+          git push
